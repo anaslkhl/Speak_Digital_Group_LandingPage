@@ -6,25 +6,10 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var reveals = document.querySelectorAll('.reveal');
 
-  if (reduced) {
+  if (reduced || !('IntersectionObserver' in window)) {
     reveals.forEach(function (el) { el.classList.add('in'); });
-  } else if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    reveals.forEach(function (el, i) {
-      gsap.to(el, {
-        opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-        delay: (i % 4) * 0.08,
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        onStart: function () { el.classList.add('in'); }
-      });
-    });
-    // Gentle parallax on hero decorations
-    gsap.to('.decor-ring', { y: -60, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.decor-dots', { y: 50, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
-    // Fallback if the CDN is unreachable: native IntersectionObserver
+    // Lightweight reveal: one observer for all sections (no per-element ScrollTrigger)
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -32,7 +17,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
     reveals.forEach(function (el) { io.observe(el); });
   }
 
